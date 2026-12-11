@@ -101,6 +101,10 @@ Et dans VS Code à gauche, tu vois les fichiers du projet :
 ```
 M2_SQL_PROJET_OPERATION_RACHAT
 ├── init
+├── outils
+├── scripts
+├── .gitattributes
+├── .gitignore
 ├── docker-compose.yml
 ├── enonce_projet_rachat.pdf
 ├── livraison_2024-07_BAS.sql
@@ -132,7 +136,7 @@ Tu dois voir quelque chose d'équivalent :
 
 ```
 NAME           IMAGE         COMMAND                  SERVICE   CREATED       STATUS       PORTS
-bas_postgres   postgres:15   "docker-entrypoint.s…"   db        6 hours ago   Up 6 hours   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp.
+bas_postgres   postgres:15   "docker-entrypoint.s…"   db        6 hours ago   Up 6 hours (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
 ```
 
 Puis tape la commande : 
@@ -141,6 +145,13 @@ docker compose logs db
 ```
 
 Tout en bas, tu dois voir **`PostgreSQL init process complete`** suivi de **`database system is ready to accept connections`** et **aucune ligne avec `ERROR`**.
+
+Enfin, tape la commande :
+```bash
+docker compose logs maj
+```
+
+La dernière ligne doit commencer par **`>>> OK`** ou **`>>> Aucun script`**. C'est la preuve que les scripts du projet ont bien été lancés dans ta base.
 
 ---
 
@@ -194,8 +205,45 @@ Toutes ces commandes se tapent dans le terminal de VS Code dans le dossier du pr
 | Démarrer la base (par exemple après avoir redémarré l'ordi) | `docker compose up -d` |
 | Vérifier qu'elle tourne | `docker compose ps` |
 | L'arrêter (les données sont conservées) | `docker compose stop` |
+| **Mettre à jour ma base** après un message d'Adrien (voir ci-dessous) | `git pull` puis `docker compose up -d` |
 | **Tout remettre à zéro** (efface tout ce qu'on a créé et recharge les données d'origine) | `docker compose down -v` puis `docker compose up -d` |
 | Récupérer les derniers fichiers du groupe | `git pull` |
 
+
+---
+
+## Mettre à jour ma base
+
+Quand une personne annonce une mise à jour (nouvelles tables `silver`, `gold`…), tape ces deux commandes dans le terminal de VS Code, l'une après l'autre :
+
+```bash
+git pull
+```
+```bash
+docker compose up -d
+```
+
+La première récupère les nouveaux fichiers, la seconde les exécute dans ta base. **Tes requêtes et les tables que tu as créées toi-même ne sont pas effacées.**
+
+### ✅ Ça marche si…
+
+Tape la commande :
+```bash
+docker compose logs maj
+```
+
+La dernière ligne doit être **`>>> OK : ... script(s) exécuté(s) sans erreur.`** 
+
+Ensuite, dans DBeaver : **clic droit sur ta connexion** `rachat` -> **Refresh** (Actualiser). Les nouvelles tables apparaissent dans la liste.
+
+---
+
+## Où est enregistré mon travail ?
+
+Tes requêtes écrites dans DBeaver sont des **scripts enregistrés sur ton ordinateur**, pas dans la base. Elles ne sont **jamais effacées**, ni par une mise à jour, ni par une remise à zéro.
+
+- **Enregistrer** : menu **File** -> **Save**.
+- **Retrouver un script** : dans la colonne de gauche, onglet **Projects** -> dossier **Scripts**, puis double-clic sur le script.
+- **Envoyer une requête** : sélectionne le texte du script avec la souris, clic droit -> **Copy**, puis colle-le dans la conversation du groupe.
 
 ---
