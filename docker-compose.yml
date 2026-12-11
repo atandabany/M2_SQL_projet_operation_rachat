@@ -1,5 +1,6 @@
 services:
-  db:    
+  # La base de données PostgreSQL 15.
+  db:
     image: postgres:15
     container_name: bas_postgres
     environment:
@@ -7,10 +8,39 @@ services:
       POSTGRES_PASSWORD: bas
       POSTGRES_DB: rachat
     ports:
-      - "5432:5432"
+      # Port 5432 par défaut. En cas de conflit, créer un fichier .env contenant PORT_BDD=5433
+      - "${PORT_BDD:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Données sources (ecom puis brut), chargées au premier démarrage uniquement.
       - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # La base est « prête » quand elle accepte les connexions réseau.
+      # Pendant le chargement initial, Postgres n'écoute pas encore le réseau :
+      # le service maj attend donc la fin du chargement des données sources.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bas", "-d", "rachat"]
+      interval: 3s
+      timeout: 3s
+      retries: 100
+
+  # Mise à jour : relance les scripts de scripts/ à chaque « docker compose up -d »,
+  # sans rien effacer. Résultat visible avec : docker compose logs maj
+  maj:
+    image: postgres:15
+    container_name: bas_maj
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: bas
+      PGPASSWORD: bas
+      PGDATABASE: rachat
+    volumes:
+      - ./scripts:/projet/scripts:ro
+      - ./outils:/projet/outils:ro
+    command: ["bash", "/projet/outils/lancer_scripts.sh"]
+    restart: "no"
 
 volumes:
   pgdata:

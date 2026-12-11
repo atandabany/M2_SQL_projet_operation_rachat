@@ -1,0 +1,2 @@
+# Réglages personnels (par exemple PORT_BDD=5433 en cas de conflit de port)
+.env

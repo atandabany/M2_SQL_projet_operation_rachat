@@ -1,0 +1,5 @@
+# Garder des fins de ligne Linux pour les scripts lancés dans Docker,
+# même quand le projet est cloné sous Windows (sinon bash plante sur les "\r").
+*.sh  text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
