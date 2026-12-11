@@ -1,0 +1,16 @@
+services:
+  db:    
+    image: postgres:15
+    container_name: bas_postgres
+    environment:
+      POSTGRES_USER: bas
+      POSTGRES_PASSWORD: bas
+      POSTGRES_DB: rachat
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  pgdata:
